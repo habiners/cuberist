@@ -136,6 +136,79 @@ const moveNames = {
   r: "Right two layers", f: "Front two layers", M: "Middle slice (L direction)"
 };
 
+function cubeRenderer(canvas, state, move, fixedView = false) {
+  const context = canvas.getContext("2d");
+  if (!context) return () => {};
+  const { axis, layers, direction, turns } = move ? describeTurn(move) : { axis: 0, layers: [], direction: 0, turns: 0 };
+  const first = (axis + 1) % 3;
+  const second = (axis + 2) % 3;
+  const camera = fixedView ? [3, 2.5, 4] : [
+    move?.[0] === "L" ? -3 : 3,
+    move?.[0] === "D" ? -2.5 : 2.5,
+    move?.[0] === "B" ? -4 : 4
+  ];
+  const normalize = vector => {
+    const length = Math.hypot(...vector);
+    return vector.map(value => value / length);
+  };
+  const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0);
+  const view = normalize(camera);
+  const right = normalize([view[2], 0, -view[0]]);
+  const up = [-view[1] * right[2], view[2] * right[0] - view[0] * right[2], view[1] * right[0]];
+  const stickers = state.map(({ color, pos, normal }) => {
+    const faceAxis = normal.findIndex(value => value !== 0);
+    const side = normal[faceAxis];
+    const fill = faces[color][2];
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
+      const point = pos.slice();
+      point[faceAxis] += side * .5;
+      point[(faceAxis + 1) % 3] += a * .49;
+      point[(faceAxis + 2) % 3] += b * .49;
+      return point;
+    });
+    return { corners, normal, fill, moving: layers.includes(pos[axis]) };
+  });
+  function draw(progress) {
+    const angle = progress * direction * turns * Math.PI / 2;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    function rotatePreview(vector) {
+      const point = vector.slice();
+      point[first] = cosine * vector[first] - sine * vector[second];
+      point[second] = sine * vector[first] + cosine * vector[second];
+      return point;
+    }
+    const visible = [];
+    for (const { corners, normal, fill, moving } of stickers) {
+      if (dot(moving ? rotatePreview(normal) : normal, view) <= 0) continue;
+      const points = moving ? corners.map(rotatePreview) : corners;
+      const depth = points.reduce((sum, point) => sum + dot(point, view), 0) / points.length;
+      visible.push({ points, depth, fill, moving });
+    }
+    visible.sort((a, b) => a.depth - b.depth);
+    context.clearRect(0, 0, 320, 240);
+    context.lineWidth = 4;
+    context.lineJoin = "round";
+    context.strokeStyle = "#101310";
+    for (const { points, fill, moving } of visible) {
+      context.beginPath();
+      points.forEach((point, index) => {
+        const x = 160 + 46 * dot(point, right);
+        const y = 120 - 46 * dot(point, up);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.closePath();
+      context.fillStyle = fill;
+      context.globalAlpha = fixedView || moving ? 1 : .48;
+      context.fill();
+      context.globalAlpha = 1;
+      context.stroke();
+    }
+  }
+  return draw;
+}
+
 function addTurnPreview(token, tooltip, move) {
   let canvas;
   let frame;
@@ -148,74 +221,7 @@ function addTurnPreview(token, tooltip, move) {
       tooltip.prepend(canvas);
     }
     cancelAnimationFrame(frame);
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    const { axis, layers, direction, turns } = describeTurn(move);
-    const first = (axis + 1) % 3;
-    const second = (axis + 2) % 3;
-    const camera = [
-      move[0] === "L" ? -3 : 3,
-      move[0] === "D" ? -2.5 : 2.5,
-      move[0] === "B" ? -4 : 4
-    ];
-    const normalize = vector => {
-      const length = Math.hypot(...vector);
-      return vector.map(value => value / length);
-    };
-    const dot = (a, b) => a.reduce((sum, value, index) => sum + value * b[index], 0);
-    const view = normalize(camera);
-    const right = normalize([view[2], 0, -view[0]]);
-    const up = [-view[1] * right[2], view[2] * right[0] - view[0] * right[2], view[1] * right[0]];
-    const stickers = solvedCube().map(({ color, pos, normal }) => {
-      const [faceAxis, side, fill] = faces[color];
-      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => {
-        const point = pos.slice();
-        point[faceAxis] += side * .5;
-        point[(faceAxis + 1) % 3] += a * .49;
-        point[(faceAxis + 2) % 3] += b * .49;
-        return point;
-      });
-      return { corners, normal, fill, moving: layers.includes(pos[axis]) };
-    });
-    function draw(progress) {
-      const angle = progress * direction * turns * Math.PI / 2;
-      const cosine = Math.cos(angle);
-      const sine = Math.sin(angle);
-      function rotatePreview(vector) {
-        const point = vector.slice();
-        point[first] = cosine * vector[first] - sine * vector[second];
-        point[second] = sine * vector[first] + cosine * vector[second];
-        return point;
-      }
-      const visible = [];
-      for (const { corners, normal, fill, moving } of stickers) {
-        if (dot(moving ? rotatePreview(normal) : normal, view) <= 0) continue;
-        const points = moving ? corners.map(rotatePreview) : corners;
-        const depth = points.reduce((sum, point) => sum + dot(point, view), 0) / points.length;
-        visible.push({ points, depth, fill, moving });
-      }
-      visible.sort((a, b) => a.depth - b.depth);
-      context.clearRect(0, 0, 320, 240);
-      context.lineWidth = 4;
-      context.lineJoin = "round";
-      context.strokeStyle = "#101310";
-      for (const { points, fill, moving } of visible) {
-        context.beginPath();
-        points.forEach((point, index) => {
-          const x = 160 + 46 * dot(point, right);
-          const y = 120 - 46 * dot(point, up);
-          if (index === 0) context.moveTo(x, y);
-          else context.lineTo(x, y);
-        });
-        context.closePath();
-        context.fillStyle = fill;
-        context.globalAlpha = moving ? 1 : .48;
-        context.fill();
-        context.globalAlpha = 1;
-        context.stroke();
-      }
-    }
+    const draw = cubeRenderer(canvas, solvedCube(), move);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       draw(1);
       return;
@@ -235,6 +241,7 @@ function addTurnPreview(token, tooltip, move) {
 
 function showMoves(element, sequence) {
   element.replaceChildren();
+  const tokens = [];
   for (const move of sequence.split(" ")) {
     const description = move.endsWith("2") ? "180°"
       : move.endsWith("'") ? "90° counterclockwise" : "90° clockwise";
@@ -250,8 +257,69 @@ function showMoves(element, sequence) {
     addTurnPreview(token, tooltip, move);
     token.append(tooltip);
     element.append(token, " ");
+    tokens.push(token);
   }
+  return tokens;
 }
+const drillPlayback = {};
+
+function showDrillSequence(id, sequence, initialSetup) {
+  drillPlayback[id]?.();
+  const notation = query("#" + id);
+  const tokens = showMoves(notation, sequence);
+  const canvas = query("#" + id + "-cube");
+  const button = query("#" + id + "-play");
+  const moves = sequence.split(" ");
+  const initialState = () => initialSetup ? applyMoves(solvedCube(), initialSetup) : solvedCube();
+  let frame;
+  let activeToken;
+  function highlight(index) {
+    activeToken?.classList.remove("current-move");
+    activeToken = tokens[index];
+    activeToken?.classList.add("current-move");
+  }
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    highlight(-1);
+    cubeRenderer(canvas, initialState(), null, true)(0);
+    button.textContent = "Play " + id;
+  }
+
+  button.onclick = () => {
+    reset();
+    button.textContent = "Replay " + id;
+    const state = initialState();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const turnDuration = reducedMotion ? 500 : 420;
+    let index = 0;
+    function nextTurn() {
+      highlight(index);
+      if (index === moves.length) {
+        cubeRenderer(canvas, state, null, true)(0);
+        return;
+      }
+      const move = moves[index];
+      const draw = cubeRenderer(canvas, state, move, true);
+      const start = performance.now();
+      function animate(now) {
+        const progress = Math.max(0, Math.min(1, (now - start) / turnDuration));
+        draw(reducedMotion ? 0 : progress * progress * (3 - 2 * progress));
+        if (progress < 1) frame = requestAnimationFrame(animate);
+        else {
+          applyMoves(state, move);
+          index++;
+          nextTurn();
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    }
+    nextTurn();
+  };
+  drillPlayback[id] = reset;
+  reset();
+}
+
 function selectedCase() {
   return cases[stage.value][caseSelect.selectedIndex];
 }
@@ -276,8 +344,8 @@ function showCase() {
     caseLabel.removeAttribute("aria-describedby");
   }
   query("#case-tip").textContent = tip;
-  showMoves(query("#setup"), setup);
-  showMoves(query("#solution"), solution);
+  showDrillSequence("setup", setup);
+  showDrillSequence("solution", solution, setup);
   showDiagram(setup);
   setReveal(false);
   resetDisplay(timers.drills);
@@ -285,6 +353,7 @@ function showCase() {
 }
 
 function setReveal(visible) {
+  if (!visible) drillPlayback.solution?.();
   query("#answer").hidden = !visible;
   reveal.setAttribute("aria-expanded", String(visible));
   reveal.textContent = visible ? "Hide solution" : "Show solution";

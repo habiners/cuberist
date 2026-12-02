@@ -65,3 +65,9 @@ a{color:var(--lime);text-underline-offset:.25em}button,select{font:inherit}butto
   .masthead nav a { padding: .4rem .26rem; white-space: nowrap; font-size: .875rem; }
   .masthead a:focus-visible { outline-offset: 1px; }
 }
+.drill-sequence{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,10rem);align-items:center;gap:.75rem;margin:.75rem 0 1rem}
+.drill-sequence h3{margin:0}
+.drill-sequence .quiet{margin-top:.65rem}
+.drill-sequence .turn-preview{width:100%;margin:0}
+.move.current-move{background:var(--lime);color:#161e0b;border-radius:.2rem}
+@media(max-width:450px){.drill-sequence{grid-template-columns:minmax(0,1fr) minmax(0,35%)}}

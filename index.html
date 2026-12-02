@@ -34,8 +34,16 @@
 <div class="stack">
 <section class="panel case">
 <div class="filters"><label>Stage<select id="stage"></select></label><label>Case<select id="case"></select></label><button class="quiet" id="next-case">Next case</button></div>
-<div class="case-body"><div><h2 id="case-name"><span id="case-label"></span></h2><p id="case-tip"></p><p class="hint">From solved, hold yellow up and green front. Keep that grip through the setup and the timed rep.</p><h3>Setup moves</h3><a class="hint" href="#notation">Move notation</a><p class="moves" id="setup"></p></div><div id="diagram" class="diagram" role="img" aria-label="Cube case shown as a sticker net"></div></div>
-<button class="quiet" id="reveal" aria-expanded="false" aria-controls="answer">Show solution</button><div id="answer" hidden><p class="moves" id="solution"></p></div>
+<div class="case-body"><div><h2 id="case-name"><span id="case-label"></span></h2><p id="case-tip"></p><p class="hint">From solved, hold yellow up and green front. Keep that grip through the setup and the timed rep.</p></div><div id="diagram" class="diagram" role="img" aria-label="Cube case shown as a sticker net"></div></div>
+<div class="drill-sequence">
+  <div><h3>Setup moves</h3><a class="hint" href="#notation">Move notation</a><p class="moves" id="setup"></p><button class="quiet" id="setup-play" type="button">Play setup</button></div>
+  <canvas id="setup-cube" class="turn-preview" width="320" height="240" role="img" aria-label="3D cube preview of the setup sequence"></canvas>
+</div>
+<button class="quiet" id="reveal" aria-expanded="false" aria-controls="answer">Show solution</button>
+<div id="answer" class="drill-sequence" hidden>
+  <div><h3>Solution moves</h3><p class="moves" id="solution"></p><button class="quiet" id="solution-play" type="button">Play solution</button></div>
+  <canvas id="solution-cube" class="turn-preview" width="320" height="240" role="img" aria-label="3D cube preview of the solution sequence"></canvas>
+</div>
 </section>
 <div class="panel timer" data-timer="drills">
 <p class="state" aria-live="polite">Ready</p><div class="clock" role="timer">0.00</div>
