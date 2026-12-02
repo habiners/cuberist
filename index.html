@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A 3×3 speedsolve timer and intermediate CFOP practice tool.">
+<title>Cuberist — 3×3 practice</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header class="shell masthead">
+<a class="brand" href="#solve"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand-name">Cuberist</span></a>
+<nav aria-label="Main navigation"><a href="#solve">Solve timer</a><a href="#drills">Drills</a><a href="#guide">CFOP guide</a><a href="#notation">Notation</a></nav>
+</header>
+<main class="shell">
+<section id="solve" data-page>
+<div class="intro"><p class="eyebrow">3×3 SPEEDCUBING</p><h1>Solve timer</h1><p>Time full solves and track your session.</p></div>
+<div class="workspace">
+<div class="stack">
+<section class="panel scramble"><div class="row"><h2>Scramble</h2><a class="hint" href="#notation">Move notation</a><button class="quiet" id="scramble-next">New scramble</button></div><p class="moves" id="scramble" aria-live="polite"></p></section>
+<div class="panel timer" data-timer="solve">
+<p class="state" aria-live="polite">Ready</p><div class="clock" role="timer">0.00</div>
+<button class="primary timer-button">Start timer</button><p class="hint"><kbd>Space</kbd> to start or stop</p>
+</div>
+</div>
+<aside class="panel results" data-results="solve"><h2>Solve history</h2><div class="stats"></div><ol class="history"></ol></aside>
+</div>
+</section>
+<section id="drills" data-page hidden>
+<div class="intro"><p class="eyebrow">CFOP PRACTICE</p><h1>Algorithm drills</h1><p>Set up one case on your cube and measure how fast you can execute it.</p></div>
+<div class="workspace">
+<div class="stack">
+<section class="panel case">
+<div class="filters"><label>Stage<select id="stage"></select></label><label>Case<select id="case"></select></label><button class="quiet" id="next-case">Next case</button></div>
+<div class="case-body"><div><h2 id="case-name"><span id="case-label"></span></h2><p id="case-tip"></p><p class="hint">From solved, hold yellow up and green front. Keep that grip through the setup and the timed rep.</p><h3>Setup moves</h3><a class="hint" href="#notation">Move notation</a><p class="moves" id="setup"></p></div><div id="diagram" class="diagram" role="img" aria-label="Cube case shown as a sticker net"></div></div>
+<button class="quiet" id="reveal" aria-expanded="false" aria-controls="answer">Show solution</button><div id="answer" hidden><p class="moves" id="solution"></p></div>
+</section>
+<div class="panel timer" data-timer="drills">
+<p class="state" aria-live="polite">Ready</p><div class="clock" role="timer">0.00</div>
+<button class="primary timer-button">Start drill</button><p class="hint"><kbd>Space</kbd> to start or stop</p>
+</div>
+</div>
+<aside class="panel results" data-results="drills"><h2>Case history</h2><div class="stats"></div><ol class="history"></ol></aside>
+</div>
+</section>
+<section id="guide" data-page hidden>
+<div class="intro"><p class="eyebrow">INTERMEDIATE 3×3</p><h1>CFOP guide</h1><p>Build a bottom cross, pair corners with edges, then finish the last layer in four looks.</p></div>
+<div class="guide">
+<article class="panel"><h2>Cross</h2><p>Plan all four cross edges in inspection. Solve on the bottom and match each edge to its side center. Solutions depend on the scramble. Start with the cross-only practice case, then plan crosses from full scrambles.</p><a href="https://www.jperm.net/3x3/cfop">J Perm’s CFOP guide</a></article>
+<article class="panel"><h2>First two layers</h2><p>Pair each bottom corner with its matching middle-layer edge, then insert them together. Start with the left and right insertions here. Once those are familiar, use slow solves to spot the next pair while inserting the current one.</p><a href="https://www.jperm.net/3x3/cfop/f2l">J Perm’s F2L guide</a></article>
+<article class="panel"><h2>Two-look OLL</h2><p>Orient the top edges first. Learn line and L, then combine those triggers for dot. Once the cross is yellow, use Sune, Anti-Sune, or one of the other five corner cases. Skip a look if its pieces are already oriented.</p><a href="https://www.speedcubedb.com/a/3x3/2LookOLL">SpeedCubeDB’s two-look OLL cases</a></article>
+<article class="panel"><h2>Two-look PLL</h2><p>Position the corners first. Use T for an adjacent swap with matching corners on the left, or Y for a diagonal swap. Then use Ua, Ub, H, or Z for the edges. Align the top layer with the centers as needed. Learn full PLL once these cases are comfortable.</p><a href="https://www.speedcubedb.com/a/3x3/2LookPLL">SpeedCubeDB’s two-look PLL cases</a></article>
+</div>
+</section>
+<section id="notation" data-page hidden>
+<div class="intro"><h1>Move notation</h1><p>Read moves from left to right. The letters name faces relative to how you hold the cube.</p></div>
+<div class="guide">
+<article class="panel"><h2>Face turns</h2><dl class="move-legend">
+<dt>U</dt><dd>Up</dd><dt>D</dt><dd>Down</dd>
+<dt>R</dt><dd>Right</dd><dt>L</dt><dd>Left</dd>
+<dt>F</dt><dd>Front</dd><dt>B</dt><dd>Back</dd>
+</dl></article>
+<article class="panel"><h2>Direction and distance</h2><p>Imagine looking straight at the face you’re turning, even for the back or bottom face.</p>
+<dl class="move-legend"><dt>R</dt><dd>Right face clockwise, 90°</dd><dt>R'</dt><dd>Right face counterclockwise, 90°</dd><dt>R2</dt><dd>Right face 180° in either direction</dd></dl></article>
+<article class="panel"><h2>Wide turns and slices</h2><dl class="move-legend">
+<dt>r</dt><dd>Right face and its neighboring middle slice together. Also written Rw.</dd>
+<dt>f</dt><dd>Front face and its neighboring middle slice together. Also written Fw.</dd>
+<dt>M</dt><dd>Middle slice between left and right, turning in the same direction as L.</dd>
+</dl><p>Prime and 2 work on these moves too.</p></article>
+<article class="panel"><h2>Read a sequence</h2><p class="moves">R U R' U'</p><p>Turn right clockwise, up clockwise, right counterclockwise, then up counterclockwise. Keep the same grip for all four turns.</p><p>Hover over or focus a move in a scramble or drill to see its meaning.</p></article>
+</div>
+</section>
+</main>
+<footer class="shell footer">Times are saved in this browser.</footer>
+</body></html>
